@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next'
 
 import DestinationGroup from './DestinationGroup'
 import type { Tables } from '../../lib/database.types'
+import DestinationGridSkeleton from './DestinationGridSkeleton'
+import SurpriseState from './SurpriseState'
+import { LuTriangleAlert } from 'react-icons/lu'
 
 export default function CardsSurpriseMe({
   budget,
@@ -9,14 +12,40 @@ export default function CardsSurpriseMe({
   offSeasonDestinations,
   pickedId,
   runningCardId,
+  isPending,
+  error,
+  refetch,
 }: {
   budget: number | null
   bestMonthDestinations: Tables<'destinations'>[]
   offSeasonDestinations: Tables<'destinations'>[]
   pickedId: string | null
   runningCardId: string | null
+  isPending: boolean
+  error: Error | null
+  refetch: () => void
 }) {
   const { t } = useTranslation()
+
+  // Три стани по черзі, ранніми виходами. Порядок важливий: поки йде повторна спроба,
+  // isPending ще true — тож спершу скелетони, і лише потім, коли useQuery здався, помилка.
+  if (isPending) {
+    return <DestinationGridSkeleton />
+  }
+
+  if (error) {
+    return (
+      <SurpriseState
+        icon={LuTriangleAlert}
+        title={t('surprise.errorTitle')}
+        text={t('surprise.errorText')}
+        actionText={t('surprise.errorAction')}
+        // Через стрілку, щоб подія кліку не потрапила в refetch як його налаштування.
+        onButtonClick={() => refetch()}
+        isAlert
+      />
+    )
+  }
 
   return (
     <>

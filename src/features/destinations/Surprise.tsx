@@ -22,7 +22,7 @@ export default function Surprise() {
   // і записати туди 'tokyo' було б неможливо.
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [runningCardId, setRunningCardId] = useState<string | null>(null)
-  const { data: destinations } = useDestinations()
+  const { data: destinations, isPending, error, refetch } = useDestinations()
 
   const budgetParam = searchParams.get('budget')
   const timerId = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -159,6 +159,9 @@ export default function Surprise() {
         bestMonthDestinations={bestMonthDestinations}
         pickedId={pickedId}
         runningCardId={runningCardId}
+        isPending={isPending}
+        error={error}
+        refetch={refetch}
       />
     </>
   )
