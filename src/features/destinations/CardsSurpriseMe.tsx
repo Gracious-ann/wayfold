@@ -8,11 +8,13 @@ export default function CardsSurpriseMe({
   bestMonthDestinations,
   offSeasonDestinations,
   pickedId,
+  runningCardId,
 }: {
   budget: number | null
   bestMonthDestinations: Tables<'destinations'>[]
   offSeasonDestinations: Tables<'destinations'>[]
   pickedId: string | null
+  runningCardId: string | null
 }) {
   const { t } = useTranslation()
 
@@ -24,6 +26,7 @@ export default function CardsSurpriseMe({
         // pickedId передаємо лише сезонній групі: «Здивуй мене» вибирає тільки з сезонних.
         // Сам CardsSurpriseMe нічого з ним не робить — лише передає далі вниз.
         pickedId={pickedId}
+        runningCardId={runningCardId}
       />
       <DestinationGroup
         title={t('surprise.otherMonths')}

@@ -89,7 +89,8 @@
     "emptyAction": "Any budget",
     "errorTitle": "Couldn’t load destinations",
     "errorText": "Check your connection — your budget is saved in the link.",
-    "errorAction": "Try again"
+    "errorAction": "Try again",
+    "rolling": "Picking…"
   },
   "benefits": {
     "calendarTitle": "A price calendar for the whole trip",

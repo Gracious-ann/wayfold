@@ -12,11 +12,13 @@ const currentMonth = new Date().getMonth() + 1
 export default function DestinationCard({
   card,
   isPicked,
+  isrunningCard,
 }: {
   card: Tables<'destinations'>
   // isPicked — чи вибрала цю картку кнопка «Здивуй мене». Рахується в DestinationGroup
   // (card.id === pickedId), сюди приходить уже готове true / false.
   isPicked: boolean
+  isrunningCard: boolean
 }) {
   const { t } = useTranslation()
   // useLanguage повертає об’єкт { language, changeLanguage }, де language — поточна мова ('en' або 'uk'), а changeLanguage — функція для її зміни. Це глобальний стан, який зберігається в об'єкті i18next і доступний у будь-якому компоненті, що викликає useLanguage().
@@ -57,14 +59,19 @@ export default function DestinationCard({
   // що картку саме вибрали, і лише тоді прокручуємо її в центр екрана через cardRef.current.scrollIntoView().
   useEffect(() => {
     if (isPicked && cardRef.current) {
-      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      // Плавна прокрутка — теж рух. Для тих, хто ввімкнув «зменшити рух», прокручуємо миттєво ('auto').
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      cardRef.current.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      })
     }
   }, [isPicked])
 
   return (
     <li
       ref={cardRef}
-      className={`flex flex-col overflow-hidden rounded-[20px] bg-surface shadow-card transition hover:-translate-y-1 ${isPicked ? 'ring-2 ring-primary-strong' : ''}`}
+      className={`flex flex-col overflow-hidden rounded-[20px] bg-surface shadow-card transition hover:-translate-y-1 ${isPicked || isrunningCard ? 'ring-2 ring-primary-strong' : ''}`}
     >
       <div className={`relative aspect-16/10 ${toneBg[getTone(card.tone)]}`}>
         <img

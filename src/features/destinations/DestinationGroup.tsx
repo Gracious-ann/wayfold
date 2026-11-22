@@ -9,6 +9,7 @@ type DestinationGroupProps = {
   cards: Tables<'destinations'>[]
   pageSize?: number
   pickedId?: string | null
+  runningCardId?: string | null
 }
 
 export default function DestinationGroup({
@@ -16,6 +17,7 @@ export default function DestinationGroup({
   cards,
   pageSize,
   pickedId,
+  runningCardId,
 }: DestinationGroupProps) {
   // PageSize задається лише для offSeasonDestinations, щоб показати лише 3 напрямки, а решта — за кнопкою «Показати ще». нульовий стан cardsToShow — 0, бо якщо pageSize не задано (для inSeasonDestinations), то показуємо усі напрямки.
   const [cardsToShow, setCardsToShow] = useState(pageSize ?? 0)
@@ -40,7 +42,12 @@ export default function DestinationGroup({
             true — «тебе вибрали», false — ні. Для несезонної групи pickedId не передано (undefined),
             тож порівняння завжди false. Картці не треба знати, як влаштований вибір. */}
         {cardPaginated.map((card) => (
-          <DestinationCard key={card.id} card={card} isPicked={card.id === pickedId} />
+          <DestinationCard
+            key={card.id}
+            card={card}
+            isPicked={card.id === pickedId}
+            isrunningCard={card.id === runningCardId}
+          />
         ))}
       </ul>
       {/* якщо cardsToShow показано менше — кнопка є */}

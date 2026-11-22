@@ -6,7 +6,8 @@ import Button from '../../components/ui/Button'
 import { LuGlobe } from 'react-icons/lu'
 import useDestinations from '../../hooks/useDestinations'
 import CardsSurpriseMe from './CardsSurpriseMe'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import SurpriseDrum from './SurpriseDrum'
 
 const currentMonth = new Date().getMonth() + 1
 
@@ -20,9 +21,11 @@ export default function Surprise() {
   // <string | null> — явний тип: з одного лише null TypeScript вивів би тип null,
   // і записати туди 'tokyo' було б неможливо.
   const [pickedId, setPickedId] = useState<string | null>(null)
+  const [runningCardId, setRunningCardId] = useState<string | null>(null)
   const { data: destinations } = useDestinations()
 
   const budgetParam = searchParams.get('budget')
+  const timerId = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const budgetNumber = Number(budgetParam)
   const budget = budgets.find((b) => b === budgetNumber) ?? null
@@ -50,8 +53,40 @@ export default function Surprise() {
         : bestMonthDestinations
 
     const randomIndex = Math.floor(Math.random() * candidates.length)
-    setPickedId(candidates[randomIndex].id)
+
+    const winnerId = candidates[randomIndex].id
+
+    // «Зменшити рух» — налаштування доступності в системі (Windows: «Ефекти анімації» вимкнено,
+    // macOS/iPhone: «Зменшити рух»). Його вмикають люди, яким швидка анімація шкодить.
+    // matchMedia перевіряє той самий медіазапит, що й CSS @media, і .matches дає true / false.
+    // Для таких людей без барабана: одразу записуємо переможця, а return виходить з функції,
+    // тож runStep(0) нижче не виконається.
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      setPickedId(winnerId)
+      return
+    }
+
+    const winnerIndex = bestMonthDestinations.findIndex((w) => w.id === winnerId)
+    const totalSteps = bestMonthDestinations.length * 2 + (winnerIndex + 1)
+
+    function runStep(i: number) {
+      if (i < totalSteps - 1) {
+        setRunningCardId(bestMonthDestinations[i % bestMonthDestinations.length].id)
+        timerId.current = setTimeout(() => runStep(i + 1), 60 + i * i * 5)
+      } else {
+        setRunningCardId(null)
+        setPickedId(winnerId)
+      }
+    }
+
+    runStep(0)
   }
+
+  const drumDestination = bestMonthDestinations.find(
+    (destination) => destination.id === runningCardId,
+  )
+  const isRolling = drumDestination !== undefined
 
   const offSeasonDestinations = filteredDestinations.filter(
     (d) => !d.best_months.includes(currentMonth),
@@ -70,7 +105,14 @@ export default function Surprise() {
     // Скидаємо його тут, у тому самому кліку, а не в useEffect: так картка, що знову з'являється
     // в списку (наприклад, Токіо після $800 → $1,500), не отримає isPicked і не прокрутить сторінку.
     setPickedId(null)
+    setRunningCardId(null)
+    if (timerId.current !== null) clearTimeout(timerId.current)
   }
+  useEffect(() => {
+    return () => {
+      if (timerId.current !== null) clearTimeout(timerId.current)
+    }
+  }, [])
 
   return (
     <>
@@ -95,15 +137,19 @@ export default function Surprise() {
 
         <div className="flex flex-col gap-3.5 lg:items-end">
           <Budget value={budget} onChange={changeBudget} />
-          <Button
-            variant="dark"
-            onClick={() => getRandomDestination()}
-            // Немає сезонних — вибирати нема з чого, тому кнопка неактивна.
-            disabled={bestMonthDestinations.length === 0}
-          >
-            <LuGlobe size={18} />
-            {t('destinations.surpriseMe')}
-          </Button>
+          <div className="relative">
+            <Button
+              variant="dark"
+              className="w-full"
+              onClick={() => getRandomDestination()}
+              // Немає сезонних — вибирати нема з чого, тому кнопка неактивна.
+              disabled={bestMonthDestinations.length === 0 || isRolling}
+            >
+              <LuGlobe size={18} />
+              {isRolling ? t('surprise.rolling') : t('destinations.surpriseMe')}
+            </Button>
+            {drumDestination && <SurpriseDrum destination={drumDestination} />}
+          </div>
         </div>
       </section>
 
@@ -112,6 +158,7 @@ export default function Surprise() {
         offSeasonDestinations={offSeasonDestinations}
         bestMonthDestinations={bestMonthDestinations}
         pickedId={pickedId}
+        runningCardId={runningCardId}
       />
     </>
   )
