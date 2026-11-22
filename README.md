@@ -38,17 +38,17 @@ A travel booking web application built with React 19, TypeScript and Supabase. P
 
 ## 🗺️ Roadmap
 
-| Stage | Scope | Status |
-| ----- | ----- | ------ |
-| 0 | Setup: Vite + React + TS, linting, Tailwind, Supabase project, Vercel deploy | ✅ Done |
-| 1 | Design system (light/dark tokens, UI kit), routing, i18n, home page | ✅ Done |
-| 2 | Flights on mock data: search form, URL params, flight list, filters, price calendar, skeletons and error states | 🚧 In progress |
-| 3 | Stays, hotel map (MapLibre) with price pins, weather (Open-Meteo) | ⏳ Planned |
-| 4 | Seats, passenger form, Stripe checkout (test mode), booking confirmation email | ⏳ Planned |
-| 5 | Auth (magic link, Google), "My trips", guest booking lookup | ⏳ Planned |
-| 6 | Boarding pass PDF with QR code, add to calendar (.ics) | ⏳ Planned |
-| 7 | Real flight API, currency switch, PWA with offline tickets | ⏳ Planned |
-| 8 | E2E tests (Playwright), Lighthouse ≥ 90, release | ⏳ Planned |
+| Stage | Scope                                                                                                           | Status         |
+| ----- | --------------------------------------------------------------------------------------------------------------- | -------------- |
+| 0     | Setup: Vite + React + TS, linting, Tailwind, Supabase project, Vercel deploy                                    | ✅ Done        |
+| 1     | Design system (light/dark tokens, UI kit), routing, i18n, home page                                             | ✅ Done        |
+| 2     | Flights on mock data: search form, URL params, flight list, filters, price calendar, skeletons and error states | 🚧 In progress |
+| 3     | Stays, hotel map (MapLibre) with price pins, weather (Open-Meteo)                                               | ⏳ Planned     |
+| 4     | Seats, passenger form, Stripe checkout (test mode), booking confirmation email                                  | ⏳ Planned     |
+| 5     | Auth (magic link, Google), "My trips", guest booking lookup                                                     | ⏳ Planned     |
+| 6     | Boarding pass PDF with QR code, add to calendar (.ics)                                                          | ⏳ Planned     |
+| 7     | Real flight API, currency switch, PWA with offline tickets                                                      | ⏳ Planned     |
+| 8     | E2E tests (Playwright), Lighthouse ≥ 90, release                                                                | ⏳ Planned     |
 
 ## 🛠 Tech Stack
 
@@ -79,4 +79,3 @@ supabase/
 ├── migrations/   # database schema
 └── seed.sql      # reference data
 ```
-

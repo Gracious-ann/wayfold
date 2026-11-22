@@ -1,27 +1,37 @@
 import { useTranslation } from 'react-i18next'
-import useDestinations from '../../hooks/useDestinations'
+
 import DestinationGroup from './DestinationGroup'
+import type { Tables } from '../../lib/database.types'
 
-const currentMonth = new Date().getMonth() + 1
-
-export default function CardsSurpriseMe({ budget }: { budget: number | null }) {
+export default function CardsSurpriseMe({
+  budget,
+  bestMonthDestinations,
+  offSeasonDestinations,
+  pickedId,
+}: {
+  budget: number | null
+  bestMonthDestinations: Tables<'destinations'>[]
+  offSeasonDestinations: Tables<'destinations'>[]
+  pickedId: string | null
+}) {
   const { t } = useTranslation()
-  const { data: destinations } = useDestinations()
-  const filteredDestinations = destinations?.filter(
-    (d) => budget === null || d.price_from <= budget,
-  )
-  const bestMonthDestinations = filteredDestinations?.filter((d) =>
-    d.best_months.includes(currentMonth),
-  )
-
-  const offSeasonDestinations = filteredDestinations?.filter(
-    (d) => !d.best_months.includes(currentMonth),
-  )
 
   return (
     <>
-      <DestinationGroup title={t('surprise.inSeason')} cards={bestMonthDestinations ?? []} />
-      <DestinationGroup title={t('surprise.otherMonths')} cards={offSeasonDestinations ?? []} />
+      <DestinationGroup
+        title={t('surprise.inSeason')}
+        cards={bestMonthDestinations ?? []}
+        // pickedId передаємо лише сезонній групі: «Здивуй мене» вибирає тільки з сезонних.
+        // Сам CardsSurpriseMe нічого з ним не робить — лише передає далі вниз.
+        pickedId={pickedId}
+      />
+      <DestinationGroup
+        title={t('surprise.otherMonths')}
+        cards={offSeasonDestinations ?? []}
+        pageSize={3}
+        // Перерендер відбувся б і без key: пропси змінились, тож React однаково оновив би компонент, просто зі старим станом. key робить інше: React знищує старий компонент і створює новий, тому useState знову починає з початкового значення.
+        key={budget ?? 'any'}
+      />
     </>
   )
 }

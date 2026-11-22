@@ -4,13 +4,24 @@ import { getTone, toneBg } from './tones'
 import { useTranslation } from 'react-i18next'
 import type { Tables } from '../../lib/database.types'
 import useLanguage from '../../hooks/useLanguage'
+import { LuSparkles } from 'react-icons/lu'
+import { useEffect, useRef } from 'react'
 
 const currentMonth = new Date().getMonth() + 1
 
-export default function DestinationCard({ card }: { card: Tables<'destinations'> }) {
+export default function DestinationCard({
+  card,
+  isPicked,
+}: {
+  card: Tables<'destinations'>
+  // isPicked — чи вибрала цю картку кнопка «Здивуй мене». Рахується в DestinationGroup
+  // (card.id === pickedId), сюди приходить уже готове true / false.
+  isPicked: boolean
+}) {
   const { t } = useTranslation()
   // useLanguage повертає об’єкт { language, changeLanguage }, де language — поточна мова ('en' або 'uk'), а changeLanguage — функція для її зміни. Це глобальний стан, який зберігається в об'єкті i18next і доступний у будь-якому компоненті, що викликає useLanguage().
   const { language } = useLanguage()
+  const cardRef = useRef<HTMLLIElement>(null)
 
   // Intl.DateTimeFormat — це вбудований об’єкт JavaScript, який дозволяє форматувати дати та час відповідно до локалі. Ми створюємо екземпляр Intl.DateTimeFormat з поточною мовою (language) і опцією { month: 'narrow' }, щоб отримати скорочені назви місяців (одна літера). Потім ми генеруємо масив monthLetters, що містить ці скорочені назви місяців для всіх 12 місяців року.
   const letterFormatter = new Intl.DateTimeFormat(language, { month: 'narrow' })
@@ -40,8 +51,21 @@ export default function DestinationCard({ card }: { card: Tables<'destinations'>
   // 3 → monthNames[2] → 'березень'. Потім listFormatter склеює їх у список.
   const bestMonthNames = listFormatter.format(card.best_months.map((m) => monthNames[m - 1]))
 
+  // useEffect з масивом залежностей [isPicked] виконується після першого рендеру картки
+  // і потім лише тоді, коли змінився isPicked (без масиву він виконувався б після кожного рендеру).
+  // Ефект запускається і коли isPicked стає false (вибрали іншу картку), тому всередині перевіряємо,
+  // що картку саме вибрали, і лише тоді прокручуємо її в центр екрана через cardRef.current.scrollIntoView().
+  useEffect(() => {
+    if (isPicked && cardRef.current) {
+      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [isPicked])
+
   return (
-    <li className="flex flex-col overflow-hidden rounded-[20px] bg-surface shadow-card transition hover:-translate-y-1">
+    <li
+      ref={cardRef}
+      className={`flex flex-col overflow-hidden rounded-[20px] bg-surface shadow-card transition hover:-translate-y-1 ${isPicked ? 'ring-2 ring-primary-strong' : ''}`}
+    >
       <div className={`relative aspect-16/10 ${toneBg[getTone(card.tone)]}`}>
         <img
           src={getPhotoUrl(card.image_path)}
@@ -56,6 +80,12 @@ export default function DestinationCard({ card }: { card: Tables<'destinations'>
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 px-[18px] pt-4 pb-[18px] lg:px-[22px] lg:pt-5 lg:pb-[22px]">
+        {isPicked && (
+          <div className="flex items-center gap-2 self-start rounded-full bg-primary-soft px-2.5 py-1 text-xs font-extrabold text-primary-strong">
+            <LuSparkles size={12} />
+            {t('surprise.picked')}
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-[22px] leading-tight font-extrabold lg:text-2xl">
             {city}
