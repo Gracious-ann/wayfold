@@ -8,17 +8,37 @@ const fieldLabel = 'text-xs font-bold tracking-[1px] text-fg-subtle uppercase'
 const fieldValue = 'lg:text-lg text-[17px] font-bold'
 const fieldInput = 'w-full min-w-0 bg-transparent text-[17px] lg:text-lg font-bold outline-none'
 
-export default function SearchFields() {
+export default function SearchFields({
+  from,
+  setFrom,
+  to,
+  setTo,
+}: {
+  from: string
+  setFrom: (value: string) => void
+  to: string
+  setTo: (value: string) => void
+}) {
   const { t } = useTranslation()
   return (
     <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-[1.1fr_1.1fr_1.3fr_1fr_auto] lg:gap-2">
       <label className={fieldBox}>
         <span className={fieldLabel}>{t('search.from')}</span>
-        <input className={fieldInput} type="text" defaultValue="San Francisco SFO" />
+        <input
+          className={fieldInput}
+          type="text"
+          value={from}
+          onChange={(event) => setFrom(event.target.value)}
+        />
       </label>
       <label className={fieldBox}>
         <span className={fieldLabel}>{t('search.to')}</span>
-        <input className={fieldInput} type="text" defaultValue="Tokyo NRT" />
+        <input
+          className={fieldInput}
+          type="text"
+          value={to}
+          onChange={(event) => setTo(event.target.value)}
+        />
       </label>
 
       <button type="button" className={fieldBox}>

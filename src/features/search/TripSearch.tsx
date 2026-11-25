@@ -1,19 +1,35 @@
 import { useState } from 'react'
 import SearchFields from './SearchFields'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 export default function TripSearch() {
   const { t } = useTranslation()
   const [active, setActive] = useState<string>('flightStay')
+  const [from, setFrom] = useState('SFO')
+  const [to, setTo] = useState('NRT')
+  const navigate = useNavigate()
 
   const typeTrip = [
-    { id: 'flightStay', label: t('search.modeFlightStay') },
-    { id: 'flightOnly', label: t('search.modeFlightsOnly') },
-    { id: 'stayOnly', label: t('search.modeStaysOnly') },
+    { id: 'flightStay', label: t('search.modeFlightStay'), path: '/flight-stay' },
+    { id: 'flightOnly', label: t('search.modeFlightsOnly'), path: '/flights' },
+    { id: 'stayOnly', label: t('search.modeStaysOnly'), path: '/stays' },
   ]
 
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const typePath = typeTrip.find((type) => type.id === active)
+    const params = new URLSearchParams({ from, to })
+    if (typePath) {
+      navigate(`${typePath.path}?${params}`)
+    }
+  }
+
   return (
-    <form className="mt-5 flex flex-col gap-1.5 rounded-[20px] bg-surface p-2 shadow-card lg:mt-10 lg:gap-3 lg:p-3">
+    <form
+      onSubmit={handleSubmit}
+      className="mt-5 flex flex-col gap-1.5 rounded-[20px] bg-surface p-2 shadow-card lg:mt-10 lg:gap-3 lg:p-3"
+    >
       <div className="hidden lg:flex">
         <div className="flex grow gap-1 p-1">
           {typeTrip.map((type) => (
@@ -38,7 +54,7 @@ export default function TripSearch() {
         </div>
       </div>
 
-      <SearchFields />
+      <SearchFields from={from} setFrom={setFrom} to={to} setTo={setTo} />
     </form>
   )
 }

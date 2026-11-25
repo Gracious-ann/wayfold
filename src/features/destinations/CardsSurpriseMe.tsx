@@ -4,7 +4,7 @@ import DestinationGroup from './DestinationGroup'
 import type { Tables } from '../../lib/database.types'
 import DestinationGridSkeleton from './DestinationGridSkeleton'
 import SurpriseState from './SurpriseState'
-import { LuTriangleAlert } from 'react-icons/lu'
+import { LuMap, LuTriangleAlert } from 'react-icons/lu'
 
 export default function CardsSurpriseMe({
   budget,
@@ -15,6 +15,7 @@ export default function CardsSurpriseMe({
   isPending,
   error,
   refetch,
+  onResetBudget,
 }: {
   budget: number | null
   bestMonthDestinations: Tables<'destinations'>[]
@@ -24,11 +25,14 @@ export default function CardsSurpriseMe({
   isPending: boolean
   error: Error | null
   refetch: () => void
+  onResetBudget: () => void
 }) {
   const { t } = useTranslation()
 
-  // Три стани по черзі, ранніми виходами. Порядок важливий: поки йде повторна спроба,
+  // Чотири стани по черзі, ранніми виходами. Порядок важливий: поки йде повторна спроба,
   // isPending ще true — тож спершу скелетони, і лише потім, коли useQuery здався, помилка.
+  // Помилка стоїть перед порожнім станом: при помилці даних немає, списки теж порожні,
+  // і без цього порядку користувач побачив би «напрямків немає» замість «щось пішло не так».
   if (isPending) {
     return <DestinationGridSkeleton />
   }
@@ -43,6 +47,18 @@ export default function CardsSurpriseMe({
         // Через стрілку, щоб подія кліку не потрапила в refetch як його налаштування.
         onButtonClick={() => refetch()}
         isAlert
+      />
+    )
+  }
+
+  if (bestMonthDestinations.length === 0 && offSeasonDestinations.length === 0) {
+    return (
+      <SurpriseState
+        icon={LuMap}
+        title={t('surprise.emptyTitle')}
+        text={t('surprise.emptyText')}
+        actionText={t('surprise.emptyAction')}
+        onButtonClick={onResetBudget}
       />
     )
   }

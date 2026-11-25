@@ -162,6 +162,7 @@ export default function Surprise() {
         isPending={isPending}
         error={error}
         refetch={refetch}
+        onResetBudget={() => changeBudget(null)}
       />
     </>
   )
