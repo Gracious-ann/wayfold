@@ -1,3 +1,11 @@
+import { useLocation } from 'react-router-dom'
+import TripSearch from '../search/TripSearch'
+
 export default function Stays() {
-  return <div>Stays</div>
+  const { search } = useLocation()
+  return (
+    <div>
+      <TripSearch key={search} />
+    </div>
+  )
 }

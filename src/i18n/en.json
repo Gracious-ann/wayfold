@@ -46,6 +46,12 @@
     "to": "To",
     "dates": "Dates",
     "travelers": "Travelers",
+    "adults": "Adults",
+    "rooms": "Rooms",
+    "adultsLess": "Fewer adults",
+    "adultsMore": "More adults",
+    "roomsLess": "Fewer rooms",
+    "roomsMore": "More rooms",
     "submit": "Build my trip"
   },
   "budget": {

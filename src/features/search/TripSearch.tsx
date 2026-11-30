@@ -1,27 +1,34 @@
 import { useState } from 'react'
 import SearchFields from './SearchFields'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 const flexDays = 3
 
 export default function TripSearch() {
-  const { t } = useTranslation()
-  const [active, setActive] = useState('flightStay')
-  const [from, setFrom] = useState('SFO')
-  const [to, setTo] = useState('NRT')
-  const [isFlexible, setIsFlexible] = useState(true)
-  const [adults] = useState(2)
-  const [rooms] = useState(1)
-  const [departDate] = useState('2027-02-25')
-  const [returnDate] = useState('2027-03-03')
   const navigate = useNavigate()
-
+  const [searchParams] = useSearchParams()
+  // Вкладка записана не в параметрах, а в самому шляху. '/flights'
+  const { pathname } = useLocation()
+  const { t } = useTranslation()
   const typeTrip = [
     { id: 'flightStay', label: t('search.modeFlightStay'), path: '/flight-stay' },
     { id: 'flightOnly', label: t('search.modeFlightsOnly'), path: '/flights' },
     { id: 'stayOnly', label: t('search.modeStaysOnly'), path: '/stays' },
   ]
+
+  const currentTrip = typeTrip.find((type) => type.path === pathname)
+  const [active, setActive] = useState(currentTrip?.id ?? 'flightStay')
+  const [from, setFrom] = useState(searchParams.get('from') ?? 'SFO')
+  const [to, setTo] = useState(searchParams.get('to') ?? 'NRT')
+  // «був пошук? Тоді дивимося, чи є flex. Не було? Чекбокс увімкнений»
+  const [isFlexible, setIsFlexible] = useState(
+    searchParams.has('from') ? searchParams.has('flex') : true,
+  )
+  const [adults, setAdults] = useState(Number(searchParams.get('adults') ?? 2))
+  const [rooms, setRooms] = useState(Number(searchParams.get('rooms') ?? 1))
+  const [departDate] = useState(searchParams.get('depart') ?? '2027-02-25')
+  const [returnDate] = useState(searchParams.get('return') ?? '2027-03-03')
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -87,6 +94,8 @@ export default function TripSearch() {
         adults={adults}
         departDate={departDate}
         returnDate={returnDate}
+        setAdults={setAdults}
+        setRooms={setRooms}
       />
     </form>
   )
