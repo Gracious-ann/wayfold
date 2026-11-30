@@ -3,11 +3,18 @@ import SearchFields from './SearchFields'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+const flexDays = 3
+
 export default function TripSearch() {
   const { t } = useTranslation()
-  const [active, setActive] = useState<string>('flightStay')
+  const [active, setActive] = useState('flightStay')
   const [from, setFrom] = useState('SFO')
   const [to, setTo] = useState('NRT')
+  const [isFlexible, setIsFlexible] = useState(true)
+  const [adults] = useState(2)
+  const [rooms] = useState(1)
+  const [departDate] = useState('2027-02-25')
+  const [returnDate] = useState('2027-03-03')
   const navigate = useNavigate()
 
   const typeTrip = [
@@ -18,8 +25,20 @@ export default function TripSearch() {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+
     const typePath = typeTrip.find((type) => type.id === active)
-    const params = new URLSearchParams({ from, to })
+    const params = new URLSearchParams({
+      from,
+      to,
+      adults: String(adults),
+      rooms: String(rooms),
+      depart: departDate,
+      return: returnDate,
+    })
+    if (isFlexible) {
+      params.set('flex', String(flexDays))
+    }
+
     if (typePath) {
       navigate(`${typePath.path}?${params}`)
     }
@@ -46,15 +65,29 @@ export default function TripSearch() {
         </div>
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-2.5 pr-2">
-            <input className="size-[18px] accent-primary" type="checkbox" defaultChecked={true} />
+            <input
+              checked={isFlexible}
+              onChange={(event) => setIsFlexible(event.target.checked)}
+              className="size-[18px] accent-primary"
+              type="checkbox"
+            />
             <span className="text-sm font-semibold text-fg-muted">
-              {t('search.flexibleDates', { count: 3 })}
+              {t('search.flexibleDates', { count: flexDays })}
             </span>
           </label>
         </div>
       </div>
 
-      <SearchFields from={from} setFrom={setFrom} to={to} setTo={setTo} />
+      <SearchFields
+        from={from}
+        setFrom={setFrom}
+        to={to}
+        setTo={setTo}
+        rooms={rooms}
+        adults={adults}
+        departDate={departDate}
+        returnDate={returnDate}
+      />
     </form>
   )
 }
